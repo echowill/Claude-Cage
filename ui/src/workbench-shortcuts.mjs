@@ -71,7 +71,7 @@ export function resolveWorkbenchShortcut(
   }
 
   if (key === "o") {
-    return event.shiftKey ? { type: "show-favorites" } : { type: "open-project" };
+    return event.shiftKey ? { type: "show-favorites" } : null;
   }
   if (key === "t" && !event.shiftKey) return { type: "new-page" };
   if (key === "n" && event.shiftKey) return { type: "new-incognito" };
@@ -79,7 +79,6 @@ export function resolveWorkbenchShortcut(
   if ((isMac && key === "y" && !event.shiftKey) || (!isMac && key === "h" && !event.shiftKey)) {
     return { type: "show-history" };
   }
-  if (key === "enter" && event.shiftKey) return { type: "new-terminal" };
   if (key === "l" && !event.shiftKey) return { type: "focus-address" };
   if (key === "w" && !event.shiftKey && hasCurrentTab && !desktopOpen) {
     return { type: "close-tab" };

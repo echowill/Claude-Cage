@@ -1,7 +1,4 @@
 import { DNSPreset, SettingsDNSCheck } from "./dns-preset";
-import { MobilePairSettings } from "./mobile-pair-settings";
-import { ArchivedSessions } from "./cli-sessions";
-import { Smartphone } from "lucide-react";
 import { PasswordVaultSettings } from "./password-vault";
 import { KeyRound } from "lucide-react";
 import { InlineSelect } from "./inline-select";
@@ -10,11 +7,9 @@ import { clientKeyboard, isRemoteClient, saveClientKeyboard } from "./client-con
 import { shortcut, usesControl } from "./platform.mjs";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
-  Bell,
   ChevronDown,
   Globe2,
   Clock3,
-  FolderOpen,
   Check,
   LoaderCircle,
   RefreshCw,
@@ -24,14 +19,12 @@ import {
   SlidersHorizontal,
   Palette,
   UserRound,
-  Archive,
   Info,
 } from "lucide-react";
 import { api } from "./api";
 import "./settings.css";
 import { SafetyMessage } from "./safety-message";
 import { AppearanceSettings } from "./appearance-settings";
-import { NotificationSettings } from "./notification-settings";
 import { ProxySettings } from "./proxy-settings";
 import { ExitPolicyFields } from "./exit-policy";
 import { canonicalExitPolicy } from "./safety-state.mjs";
@@ -91,13 +84,10 @@ const sectionGroups = [
   [
     ["account", "账户", UserRound],
     ["vault", "密码保险箱", KeyRound],
-    ["archived-sessions", "已归档会话", Archive],
   ],
   [
     ["keyboard", "通用", Settings],
     ["appearance", "外观", Palette],
-    ["notifications", "通知", Bell],
-    ["mobile", "远程连接", Smartphone],
   ],
   [
     ["network", "网络与代理", Globe2],
@@ -109,14 +99,12 @@ const sectionGroups = [
 export function SettingsPanel({
   current,
   status,
-  workspace = "",
   onClose,
   onSaved,
   onConfirm,
   initialSection = "keyboard",
 }) {
   const tr = useTranslation();
-  const activeWorkspace = workspace || status?.workspace || current.workspace || status?.projects?.[0] || "";
   const [localKeyboard, setLocalKeyboard] = useState(() => clientKeyboard(current.keyboard));
   const [accountDirty, setAccountDirty] = useState(false);
   const [proxyDirty, setProxyDirty] = useState(false);
@@ -327,17 +315,12 @@ export function SettingsPanel({
         </nav>
       </aside>
       <div className="settings-main">
-        <div className={section === "archived-sessions" ? "settings-content settings-content--archives" : section === "account" ? "settings-content settings-content--account" : section === "mobile" ? "settings-content settings-content--remote" : "settings-content"} ref={contentRef}>
+        <div className={section === "account" ? "settings-content settings-content--account" : "settings-content"} ref={contentRef}>
           {section === "appearance" && <AppearanceSettings />}
-          {section === "notifications" && <NotificationSettings />}
           {section === "about" && <AboutSettings />}
-          {section === "archived-sessions" && <ArchivedSessions ready={status.ready && !busy} />}
           {section === "vault" && <PasswordVaultSettings onConfirm={onConfirm} onDirty={setAccountDirty} />}
           {section === "account" && <AccountSettings busy={busy} onDirty={setAccountDirty} onConfirm={onConfirm} />}
           <fieldset className="settings-fields" disabled={busy && !(section === "project" && status.storage_recovery?.required)}>
-            {section === "mobile" && (isRemoteClient()
-              ? <section className="section-title"><h3>{tr("连接这台电脑")}</h3><p>{tr("请先切换到这台电脑的本机环境，再生成或管理手机配对码。")}</p></section>
-              : <MobilePairSettings relay={draft.mobile_relay ?? ""} savedRelay={current.mobile_relay ?? ""} onChange={value => update("mobile_relay",value)} onConfirm={onConfirm} />)}
             {section === "network" && (
               <>
                 <ProxySettings
@@ -528,7 +511,7 @@ export function SettingsPanel({
               <>
                 <div className="section-title">
                   <h3>{tr("时区与语言")}</h3>
-                  <p>{tr("这些设置作用于 Cage 内的系统、CLI 和浏览器。")}</p>
+                  <p>{tr("这些设置作用于 Cage 内的系统和浏览器。")}</p>
                 </div>
                 <div className="settings-card">
                   <label
@@ -726,34 +709,9 @@ export function SettingsPanel({
                       </button>
                     </div>
                   </div>
-                  <div className="settings-row">
-                    <div className="settings-row-copy">
-                      <strong>{tr("Claude 终端启动命令")}</strong>
-                    </div>
-                    <div className="settings-row-control settings-row-control--wide">
-                      <input
-                        className="settings-mono-input"
-                        aria-label={tr("Claude 终端启动命令")}
-                        value={draft.claude_terminal_command ?? "claude"}
-                        onChange={(e) => update("claude_terminal_command", e.target.value)}
-                        placeholder="claude"
-                        maxLength={4096}
-                        spellCheck="false"
-                        autoComplete="off"
-                      />
-                    </div>
-                  </div>
                 </div>
                 <div className="settings-card">
-                  {typeof current.reuse_claude_login === "boolean" && <label className="settings-row settings-switch-row" title={tr("每次授权使用独立的浏览器会话。关闭后可复用登录状态。")}>
-                    <span className="settings-row-copy">
-                      <strong>{tr("使用无痕标签页登录 Claude")}</strong>
-                      <small>{tr("每次授权使用独立的浏览器会话。关闭后可复用登录状态。")}</small>
-                    </span>
-                    <input type="checkbox" role="switch" checked={!draft.reuse_claude_login}
-                      onChange={(event) => update("reuse_claude_login", !event.target.checked)} />
-                  </label>}
-                  {typeof current.balanced_display === "boolean" && <label className="settings-row settings-switch-row" title={tr("降低浏览器和 Claude Desktop 的清晰度，Linux 环境同时减少 Claude Desktop 的动效。下次启动环境时生效。")}>
+                  {typeof current.balanced_display === "boolean" && <label className="settings-row settings-switch-row" title={tr("降低浏览器清晰度以提升远程画面流畅度。下次启动环境时生效。")}>
                     <span className="settings-row-copy">
                       <strong>{tr("优先流畅")}</strong>
                       <small>{tr("下次启动环境时生效。")}</small>
@@ -761,15 +719,7 @@ export function SettingsPanel({
                     <input type="checkbox" role="switch" checked={draft.balanced_display}
                       onChange={(event) => update("balanced_display", event.target.checked)} />
                   </label>}
-                  {typeof current.project_file_cache === "boolean" && <label className="settings-row settings-switch-row" title={tr("减少读取项目文件时与本机的往返。在本机上所做的改动最多 20 秒后在环境中可见，也可以在项目栏点“刷新项目文件”立即同步。下次启动环境时生效。")}>
-                    <span className="settings-row-copy">
-                      <strong>{tr("项目文件缓存")}</strong>
-                      <small>{tr("下次启动环境时生效。")}</small>
-                    </span>
-                    <input type="checkbox" role="switch" checked={draft.project_file_cache}
-                      onChange={(event) => update("project_file_cache", event.target.checked)} />
-                  </label>}
-                  <label className="settings-row settings-switch-row" title={tr("支持的格式始终自动清理。开启后，无法安全清理的照片和音视频可通过上传和文件剪贴板原样传递，可能保留 GPS 定位、时区和地区元数据。保存后对新的传递生效；共享项目目录始终按原文件读写。")}>
+                  <label className="settings-row settings-switch-row" title={tr("支持的格式始终自动清理。开启后，无法安全清理的照片和音视频可通过上传和文件剪贴板原样传递，可能保留 GPS 定位、时区和地区元数据。保存后对新的传递生效。")}>
                     <span className="settings-row-copy">
                       <strong>{tr("允许未支持格式原样传递")}</strong>
                     </span>
@@ -789,14 +739,14 @@ export function SettingsPanel({
                         [
                           "mac",
                           "Mac 快捷键",
-                          "使用 ⌘ 操作网页和编辑器。Linux 客机使用对应的 Ctrl 快捷键。",
+                          "使用 ⌘ 操作网页。Linux 客机使用对应的 Ctrl 快捷键。",
                         ],
                       ]
                     : [
                         [
                           "mac",
                           "Mac 快捷键",
-                          "使用 ⌘ 操作网页和编辑器。Linux 客机使用对应的 Ctrl 快捷键。",
+                          "使用 ⌘ 操作网页。Linux 客机使用对应的 Ctrl 快捷键。",
                         ],
                         [
                           "native",
@@ -827,17 +777,17 @@ export function SettingsPanel({
                     </label>
                   ))}
                 </div>
-                <h4>{tr("工作台快捷键")}</h4>
+                <h4>{tr("浏览器快捷键")}</h4>
                 <div className="shortcut-list shortcut-list--grid">
                   {[
-                    ["打开项目", "⌘O"],
                     ["新建网页", "⌘T"],
-                    ["新建终端", "⌘⇧↵"],
+                    ["新建无痕标签", "⌘⇧N"],
                     ["地址栏", "⌘L"],
+                    ["收藏当前网页", "⌘D"],
+                    ["历史记录", usesControl ? "Ctrl+H" : "⌘Y"],
                     ["关闭当前标签", "⌘W"],
                     ["切换标签", "⌘1–9"],
                     ["设置", "⌘,"],
-                    ["终端复制粘贴", usesControl ? "Ctrl+Shift+C / V" : "⌘C / ⌘V"],
                   ].map(([label, key]) => (
                     <div key={label}>
                       <span>{tr(label)}</span>
@@ -851,18 +801,7 @@ export function SettingsPanel({
               <>
                 <div className="section-title">
                   <h3>{tr("环境与恢复")}</h3>
-                  <p>{isRemoteClient() ? tr("项目位于云端，Cage 中的改动会直接保存到云端文件。") : tr("所有项目共用一个 Cage 环境")}</p>
-                </div>
-                <div className="settings-card">
-                  <div className="settings-row">
-                    <div className="settings-row-copy">
-                      <strong>{tr("当前项目")}</strong>
-                      <small className="settings-mono-path" title={activeWorkspace}>
-                        {activeWorkspace || tr("尚未选择项目")}
-                      </small>
-                    </div>
-                    <FolderOpen size={18} className="settings-row-icon" />
-                  </div>
+                  <p>{isRemoteClient() ? tr("浏览器数据与登录态保存在云端。") : tr("管理隔离浏览器的存储、版本、设备环境与诊断。")}</p>
                 </div>
                 {status.local_vm_storage && !isRemoteClient() && <EnvironmentStorage status={status} onConfirm={onConfirm} />}
                 {!status.storage_recovery?.required && <EnvironmentVersions status={status} onConfirm={onConfirm} />}
@@ -884,7 +823,7 @@ export function SettingsPanel({
                       if (
                         await onConfirm({
                           title: "恢复上一份配置？",
-                          body: "会停止当前环境并恢复上次应用前的设置。已经结束的终端进程无法恢复。",
+                          body: "会停止当前环境并恢复上次应用前的设置。",
                           confirm: "恢复并重启",
                         })
                       ) {

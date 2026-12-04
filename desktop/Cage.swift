@@ -219,11 +219,7 @@ final class CageApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNaviga
         appMenu.addItem(.separator())
         appMenu.addItem(withTitle: CageLanguage.text("退出 Cage…"), action: #selector(requestQuit), keyEquivalent: "q")
         let file = NSMenu(title: CageLanguage.text("文件"))
-        file.addItem(withTitle: CageLanguage.text("打开项目…"), action: #selector(openProject), keyEquivalent: "o")
-        file.addItem(.separator())
         file.addItem(withTitle: CageLanguage.text("新建网页"), action: #selector(newTab), keyEquivalent: "t")
-        let terminal = file.addItem(withTitle: CageLanguage.text("新建终端"), action: #selector(newTerminal), keyEquivalent: "\r")
-        terminal.keyEquivalentModifierMask = [.command, .shift]
         file.addItem(withTitle: CageLanguage.text("关闭当前标签"), action: #selector(closeTab), keyEquivalent: "w")
         file.addItem(.separator())
         file.addItem(withTitle: CageLanguage.text("重新加载界面"), action: #selector(reloadWorkbench), keyEquivalent: "")
@@ -264,7 +260,7 @@ final class CageApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNaviga
     @objc private func about() {
         let version = Bundle.main.object(forInfoDictionaryKey: "CageVersion") as? String ?? Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? CageLanguage.text("开发版本")
         let status = controllerNeedsUpdate ? "\n" + CageLanguage.text("当前连接旧后台；更新尚未完成。") : ""
-        NSApp.orderFrontStandardAboutPanel(options: [.applicationName:"Cage", .applicationVersion:version, .credits:NSAttributedString(string:CageLanguage.text("本机隔离编码工作区") + "\n" + CageLanguage.text("基于 agent-vm、Lima、Chromium、noVNC 与 xterm.js") + status)])
+        NSApp.orderFrontStandardAboutPanel(options: [.applicationName:"Cage Chrome", .applicationVersion:version, .credits:NSAttributedString(string:CageLanguage.text("本机隔离浏览器") + "\n" + CageLanguage.text("基于 agent-vm、Lima、Chromium 与 noVNC") + status)])
     }
     @objc private func settings() { action("settings") }
     @objc private func installTerminalCommand() {

@@ -197,13 +197,23 @@ func captureRun(t *testing.T, fn func() int) (int, string, string) {
 	}
 	return code, string(out), string(errOut)
 }
-func TestContainerInstallsGitHubCLIByDefault(t *testing.T) {
+func TestContainerInstallsChromeOnlyByDefault(t *testing.T) {
 	script, err := containerInstallScript("tools")
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(script, "export AGENT_VM_INSTALL_GH=1\n") {
-		t.Fatal("fresh cloud environments would omit GitHub CLI")
+	for _, want := range []string{
+		"export AGENT_VM_INSTALL_CHROMIUM=1\n",
+		"export AGENT_VM_INSTALL_NODE=1\n",
+		"export AGENT_VM_INSTALL_PYTHON=1\n",
+		"export AGENT_VM_INSTALL_GH=0\n",
+		"export AGENT_VM_INSTALL_CLAUDE=0\n",
+		"export AGENT_VM_INSTALL_CODE_SERVER=0\n",
+		"export AGENT_VM_INSTALL_MISE=0\n",
+	} {
+		if !strings.Contains(script, want) {
+			t.Fatalf("chrome-only cloud install script missing %q", want)
+		}
 	}
 }
 

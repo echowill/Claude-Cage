@@ -183,8 +183,9 @@ PYTHEME
 fi
 sudo systemctl reset-failed cage-display cage-window-manager cage-browser cage-webvnc 2>/dev/null || true
 sudo systemctl reset-failed cage-display-governor 2>/dev/null || true
-# Seed only appearance settings for a new editor profile. Existing preferences stay intact.
-python3 - <<'PYEDITOR'
+if [ -x /usr/bin/code-server ]; then
+  # Seed only appearance settings for a new editor profile. Existing preferences stay intact.
+  python3 - <<'PYEDITOR'
 import shutil
 from pathlib import Path
 p = Path.home() / '.local/share/code-server/User/settings.json'
@@ -192,17 +193,20 @@ if not p.exists():
     p.parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile('/etc/claude-cage/editor-theme.json', p)
 PYEDITOR
-# Systemd owns the editor independently of the SSH session and restarts crashes.
-(umask 077; tmp=$(mktemp "$HOME/.config/claude-cage/.editor-workspace.XXXXXX"); printf '%s' "$PWD" > "$tmp"; sync "$tmp" 2>/dev/null || true; mv -f "$tmp" "$HOME/.config/claude-cage/editor-workspace"; sync "$HOME/.config/claude-cage" 2>/dev/null || true)
-if ! systemctl is-active --quiet cage-editor.socket && systemctl is-active --quiet cage-editor.service; then
-  # Release an older editor's TCP port before systemd takes the listener.
-  sudo systemctl stop cage-editor.service
+  # Systemd owns the editor independently of the SSH session and restarts crashes.
+  (umask 077; tmp=$(mktemp "$HOME/.config/claude-cage/.editor-workspace.XXXXXX"); printf '%s' "$PWD" > "$tmp"; sync "$tmp" 2>/dev/null || true; mv -f "$tmp" "$HOME/.config/claude-cage/editor-workspace"; sync "$HOME/.config/claude-cage" 2>/dev/null || true)
+  if ! systemctl is-active --quiet cage-editor.socket && systemctl is-active --quiet cage-editor.service; then
+    # Release an older editor's TCP port before systemd takes the listener.
+    sudo systemctl stop cage-editor.service
+  fi
+  if ! systemctl is-active --quiet cage-editor.service; then
+    sudo /usr/local/bin/cage-editor-migrate
+  fi
+  sudo systemctl reset-failed cage-editor.socket cage-editor-forward.service cage-editor.service 2>/dev/null || true
+  sudo systemctl start cage-editor.socket
 fi
-if ! systemctl is-active --quiet cage-editor.service; then
-  sudo /usr/local/bin/cage-editor-migrate
-fi
-sudo systemctl reset-failed cage-editor.socket cage-editor-forward.service cage-editor.service cage-webvnc.socket 2>/dev/null || true
-sudo systemctl start cage-editor.socket cage-webvnc.socket
+sudo systemctl reset-failed cage-webvnc.socket 2>/dev/null || true
+sudo systemctl start cage-webvnc.socket
 # Restored editor tabs can request their original URL as soon as Chromium starts.
 sudo systemctl restart cage-display cage-window-manager cage-browser
 if [ "${CAGE_GUEST_THEME:-}" = light ] || [ "${CAGE_GUEST_THEME:-}" = dark ]; then

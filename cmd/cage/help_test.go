@@ -67,11 +67,11 @@ func TestSubcommandHelpText(t *testing.T) {
 
 func TestSetupPreinstallKeepsWorkbenchTools(t *testing.T) {
 	for _, c := range []struct{ in, want []string }{
-		{[]string{"--preinstall=default"}, []string{"--preinstall=default,chromium,code-server"}},
+		{[]string{"--preinstall=default"}, []string{"--preinstall=default,chromium"}},
 		{[]string{"--preinstall=python,code-server", "--disk", "30"}, []string{"--preinstall=python,code-server,chromium", "--disk", "30"}},
-		{[]string{"--preinstall", "--disk", "30"}, []string{"--preinstall=default,chromium,code-server", "--disk", "30"}},
-		{[]string{"--preinstall", "none"}, []string{"--preinstall=none,chromium,code-server"}},
-		{[]string{"--preinstall="}, []string{"--preinstall=default,chromium,code-server"}},
+		{[]string{"--preinstall", "--disk", "30"}, []string{"--preinstall=default,chromium", "--disk", "30"}},
+		{[]string{"--preinstall", "none"}, []string{"--preinstall=none,chromium"}},
+		{[]string{"--preinstall="}, []string{"--preinstall=default,chromium"}},
 		{[]string{"--disk", "30"}, []string{"--disk", "30"}},
 	} {
 		if got := requireWorkbenchTools(c.in); !slices.Equal(got, c.want) {

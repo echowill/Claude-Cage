@@ -21,7 +21,7 @@ import (
 	"golang.org/x/crypto/ssh"
 )
 
-func TestGuestVersionSnapshotFiltersCodeServerOutput(t *testing.T) {
+func TestGuestVersionSnapshotReportsChromiumOnly(t *testing.T) {
 	names := []string{"python3", "python"}
 	if runtime.GOOS == "windows" {
 		names = []string{"python", "python3"} // python3.exe may be a Windows Store alias.
@@ -45,19 +45,13 @@ func TestGuestVersionSnapshotFiltersCodeServerOutput(t *testing.T) {
 	const mockTools = `
 import subprocess,sys
 def run(args, **kwargs):
-    if args[0] == 'code-server':
-        assert args == ['code-server', '--version', '--config', '/dev/null']
-        return subprocess.CompletedProcess(args, int(sys.argv[2]), sys.argv[1])
-    output = 'other tool version\nsecond line'
-    return subprocess.CompletedProcess(args, 0, output)
+    assert args == ['/usr/bin/chromium', '--version']
+    return subprocess.CompletedProcess(args, int(sys.argv[2]), sys.argv[1])
 subprocess.run = run
 `
-	const notice = "[2026-11-16T00:00:00.000Z] info  Wrote default config file to /home/guest/.config/code-server/config.yaml"
-	const version = "4.145.0 2cb3ad3e258891fbb51001ba465c2348d5021644 with Code 1.145.0"
+	const version = "Chromium 142.0.7444.175 built on Debian 13"
 	for _, test := range []struct{ name, output, status, want string }{
-		{"first run", notice + "\n" + version + "\n", "0", version},
-		{"later run", version + "\n", "0", version},
-		{"no version", notice + "\n", "0", ""},
+		{"available", version + "\nsecond line\n", "0", version},
 		{"failed command", version + "\n", "1", ""},
 	} {
 		t.Run(test.name, func(t *testing.T) {
@@ -69,7 +63,7 @@ subprocess.run = run
 			if err := json.Unmarshal(output, &snapshot); err != nil {
 				t.Fatal(err)
 			}
-			if snapshot.Tools["code_server"] != test.want || snapshot.Tools["git"] != "other tool version" {
+			if len(snapshot.Tools) != 1 || snapshot.Tools["chromium"] != test.want {
 				t.Fatalf("unexpected versions: %v", snapshot.Tools)
 			}
 		})

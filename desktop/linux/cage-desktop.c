@@ -1650,15 +1650,13 @@ static void menu_action(GSimpleAction *simple, GVariant *parameter, gpointer dat
             "%s", ui_text("Linux 版本通过安装包更新。请保存文件、停止环境并退出 Cage，再安装已核对摘要的官方新版本。"));
         gtk_dialog_run(GTK_DIALOG(dialog)); gtk_widget_destroy(dialog);
     } else if (!strcmp(name, "about")) {
-        gtk_show_about_dialog(GTK_WINDOW(app.window), "program-name", "Cage", "version", CAGE_VERSION,
-            "comments", ui_text("本机隔离编码工作区"), "license-type", GTK_LICENSE_MIT_X11, NULL);
+        gtk_show_about_dialog(GTK_WINDOW(app.window), "program-name", "Cage Chrome", "version", CAGE_VERSION,
+            "comments", ui_text("本机隔离浏览器"), "license-type", GTK_LICENSE_MIT_X11, NULL);
     } else action(name);
 }
 static void update_menu(void) {
     GMenu *file = g_menu_new(), *settings = g_menu_new(), *help = g_menu_new();
-    g_menu_append(file, ui_text("打开项目…"), "app.openProject");
     g_menu_append(file, ui_text("新建网页"), "app.newTab");
-    g_menu_append(file, ui_text("新建终端"), "app.newTerminal");
     g_menu_append(file, ui_text("关闭当前标签"), "app.closeTab");
     g_menu_append(file, ui_text("重新加载界面"), "app.reloadWorkbench");
     g_menu_append(file, ui_text("关闭窗口（保留环境）"), "app.closeWindow");

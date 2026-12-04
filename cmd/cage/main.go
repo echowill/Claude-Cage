@@ -723,7 +723,7 @@ func run() int {
 		if diskErr != nil {
 			return fail(diskErr)
 		}
-		args = append([]string{"setup", "--memory", fmt.Sprint(memory), "--cpus", fmt.Sprint(cpus), "--disk", fmt.Sprint(disk), "--preinstall=node,python,chromium,gh,claude,code-server"}, requireWorkbenchTools(args[1:])...)
+		args = append([]string{"setup", "--memory", fmt.Sprint(memory), "--cpus", fmt.Sprint(cpus), "--disk", fmt.Sprint(disk), "--preinstall=node,python,chromium"}, requireWorkbenchTools(args[1:])...)
 	}
 	if args[0] == "up" {
 		return startEnvironment(startArgs, cli.Stdio(), cli.Main, func() error {
@@ -758,8 +758,8 @@ func containerInstallScript(kind string) (string, error) {
 		return cage.GuestSetup, nil
 	case "tools":
 		script := "set -e\nexport CLAUDE_CAGE=1\n" + cage.InstallTLS12Prelude(os.Getenv(cage.InstallTLS12Env) == "1") + cage.APTBootstrapScript + "\n" + cage.ToolInstallPrelude()
-		enabled := map[string]bool{"NODE": true, "PYTHON": true, "CHROMIUM": true, "GH": true, "CLAUDE": true, "CODE_SERVER": true}
-		for _, name := range []string{"PYTHON", "NODE", "RUBY", "RUST", "GOLANG", "DOCKER", "CHROMIUM", "GH", "CLAUDE", "OPENCODE", "CODEX", "VIBE", "PI", "CODE_SERVER", "CODE_CLAUDE", "CODE_OPENCODE", "CODE_CODEX", "CODE_VIBE", "MCP_CHROME", "MCP_PLAYWRIGHT"} {
+		enabled := map[string]bool{"NODE": true, "PYTHON": true, "CHROMIUM": true}
+		for _, name := range []string{"PYTHON", "NODE", "MISE", "RUBY", "RUST", "GOLANG", "DOCKER", "CHROMIUM", "GH", "CLAUDE", "OPENCODE", "CODEX", "VIBE", "PI", "CODE_SERVER", "CODE_CLAUDE", "CODE_OPENCODE", "CODE_CODEX", "CODE_VIBE", "MCP_CHROME", "MCP_PLAYWRIGHT"} {
 			value := "0"
 			if enabled[name] {
 				value = "1"
@@ -793,7 +793,7 @@ func startEnvironment(args []string, stdio cli.IO, invoke func([]string, cli.IO)
 // The shared environment's start script needs these tools. A --preinstall
 // list given to `cage setup`, such as "default", keeps its choices and gains
 // any of them it lacks, so the base it builds can always start.
-var workbenchTools = []string{"chromium", "code-server"}
+var workbenchTools = []string{"chromium"}
 
 func requireWorkbenchTools(args []string) []string {
 	complete := func(list string) string {

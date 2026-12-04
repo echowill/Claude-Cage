@@ -343,23 +343,7 @@ CAGE_CHROMIUM_DOWNLOAD
 }
 
 func RequiredToolVersions() map[string]string {
-	result := map[string]string{"chromium": "Debian security repository"}
-	for _, line := range strings.Split(toolVersions, "\n") {
-		key, value, ok := strings.Cut(line, "=")
-		if !ok {
-			continue
-		}
-		switch key {
-		case "CAGE_CODE_SERVER_VERSION":
-			result["code_server"] = value
-		case "CAGE_MISE_VERSION":
-			result["mise"] = value
-		case "CAGE_GH_VERSION":
-			result["gh"] = value
-		}
-	}
-	result["claude"] = "官方最新版（下载时解析）"
-	return result
+	return map[string]string{"chromium": "Debian security repository"}
 }
 
 func ToolsUpdateScript() string { return ToolsUpdateScriptFor(false) }
@@ -372,11 +356,7 @@ sudo env DEBIAN_FRONTEND=noninteractive APT_CONFIG="${CAGE_APT_CONFIG:-/dev/null
 cage_install_chromium
 sudo env DEBIAN_FRONTEND=noninteractive APT_CONFIG="${CAGE_APT_CONFIG:-/dev/null}" apt-get install -y --no-install-recommends python3-xlib </dev/null || echo 'python3-xlib is unavailable; displays keep their full refresh rate.' >&2
 sudo env DEBIAN_FRONTEND=noninteractive APT_CONFIG="${CAGE_APT_CONFIG:-/dev/null}" apt-get install -y --no-install-recommends xsettingsd </dev/null || echo 'xsettingsd is unavailable; displays keep their configured density.' >&2
-cage_install_tool mise
-cage_install_tool gh
-cage_install_tool code-server
-cage_install_tool claude
-printf 'Cage tool packages are ready; applying browser and editor components.\n'
+printf 'Cage browser packages are ready; applying browser components.\n'
 `
 }
 

@@ -91,6 +91,7 @@ install_repository_key() (
 # `agent-vm setup --preinstall=default`.
 INSTALL_PYTHON="${AGENT_VM_INSTALL_PYTHON:-1}"
 INSTALL_NODE="${AGENT_VM_INSTALL_NODE:-1}"
+INSTALL_MISE="${AGENT_VM_INSTALL_MISE:-1}"
 INSTALL_RUBY="${AGENT_VM_INSTALL_RUBY:-0}"
 INSTALL_RUST="${AGENT_VM_INSTALL_RUST:-0}"
 INSTALL_GOLANG="${AGENT_VM_INSTALL_GOLANG:-0}"
@@ -250,15 +251,16 @@ echo 'export PATH=$HOME/.local/bin:$PATH' >> ~/.zshenv
 echo '[ -f "$HOME/.agent-vm.env" ] && { set -a; . "$HOME/.agent-vm.env"; set +a; }' >> ~/.zshenv
 
 # Install mise (polyglot version manager for Ruby, Python, Node, etc.).
-# Always installed so users can `mise install ruby@latest`, etc., even when
-# they've opted out of preinstalled Node.
-echo "Installing mise..."
-if [[ "${CLAUDE_CAGE:-}" == "1" ]]; then
-  cage_install_tool mise
-else
-  curl -fsSL https://mise.run | sh
+# Skipped in Chrome-only Cage builds when no dev CLI tools are selected.
+if [[ "$INSTALL_MISE" == "1" ]] && [[ "${CLAUDE_CAGE:-}" != "1" || "$INSTALL_CLAUDE" == "1" || "$INSTALL_GH" == "1" || "$INSTALL_CODE_SERVER" == "1" ]]; then
+  echo "Installing mise..."
+  if [[ "${CLAUDE_CAGE:-}" == "1" ]]; then
+    cage_install_tool mise
+  else
+    curl -fsSL https://mise.run | sh
+  fi
+  echo 'eval "$(~/.local/bin/mise activate zsh)"' >> ~/.zshenv
 fi
-echo 'eval "$(~/.local/bin/mise activate zsh)"' >> ~/.zshenv
 
 if [[ "$INSTALL_DOCKER" == "1" ]]; then
   # Install Docker from official repo (includes docker compose)

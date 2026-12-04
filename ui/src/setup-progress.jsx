@@ -8,7 +8,7 @@ import { localizeBackendMessage } from "./backend-message.mjs";
 const stages = [
   ["image", "系统镜像", ArrowDownToLine],
   ["packages", "系统软件", Layers3],
-  ["tools", "开发工具", PackageOpen],
+  ["tools", "浏览器组件", PackageOpen],
   ["services", "环境服务", SlidersHorizontal],
 ];
 
