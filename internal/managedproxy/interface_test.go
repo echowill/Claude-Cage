@@ -179,3 +179,83 @@ func TestCheckInterfaceBindingReportsStaleAndMatches(t *testing.T) {
 		t.Fatalf("offline error = %v, want %v", err, offlineErr)
 	}
 }
+
+func TestDarwinCorporateTunnelFallback(t *testing.T) {
+	origHardware, origRoute, origPubRoute, origNWI := runDarwinNetworksetup, runDarwinRoute, runDarwinPublicRoute, runDarwinScutilNWI
+	origList, origAddrs, origProbe := listNetInterfaces, netInterfaceAddrs, probeDarwinInterface
+	t.Cleanup(func() {
+		runDarwinNetworksetup, runDarwinRoute, runDarwinPublicRoute, runDarwinScutilNWI = origHardware, origRoute, origPubRoute, origNWI
+		listNetInterfaces, netInterfaceAddrs, probeDarwinInterface = origList, origAddrs, origProbe
+		darwinTunnelCache.mu.Lock()
+		darwinTunnelCache.physical, darwinTunnelCache.tunnel, darwinTunnelCache.selected = "", "", ""
+		darwinTunnelCache.mu.Unlock()
+	})
+
+	runDarwinNetworksetup = func(context.Context) ([]byte, error) {
+		return []byte("Hardware Port: USB Ethernet\nDevice: en7\n"), nil
+	}
+	runDarwinRoute = func(context.Context) ([]byte, error) {
+		return []byte("interface: en7\n"), nil
+	}
+	runDarwinScutilNWI = func(context.Context) ([]byte, error) {
+		return []byte("IPv4 network interface information\n en7 : flags : 0x5\n reach : 0x00000002 (Reachable)\nIPv6 network interface information\n"), nil
+	}
+	listNetInterfaces = func() ([]net.Interface, error) {
+		return []net.Interface{
+			{Name: "en7", Flags: net.FlagUp | net.FlagRunning | net.FlagBroadcast},
+			{Name: "utun4", Flags: net.FlagUp | net.FlagRunning | net.FlagPointToPoint},
+			{Name: "utun5", Flags: net.FlagUp | net.FlagRunning | net.FlagPointToPoint},
+			{Name: "utun6", Flags: net.FlagUp | net.FlagRunning | net.FlagPointToPoint},
+		}, nil
+	}
+	netInterfaceAddrs = func(iface net.Interface) ([]net.Addr, error) {
+		switch iface.Name {
+		case "en7":
+			return []net.Addr{&net.IPNet{IP: net.IPv4(10, 91, 34, 57), Mask: net.CIDRMask(24, 32)}}, nil
+		case "utun4":
+			return []net.Addr{&net.IPNet{IP: net.IPv4(192, 168, 255, 10), Mask: net.CIDRMask(24, 32)}}, nil
+		case "utun5":
+			return []net.Addr{&net.IPNet{IP: net.IPv4(198, 18, 0, 1), Mask: net.CIDRMask(16, 32)}}, nil
+		case "utun6":
+			return []net.Addr{&net.IPNet{IP: net.IPv4(100, 64, 1, 2), Mask: net.CIDRMask(32, 32)}}, nil
+		}
+		return nil, nil
+	}
+
+	resetCache := func() {
+		darwinTunnelCache.mu.Lock()
+		darwinTunnelCache.physical, darwinTunnelCache.tunnel, darwinTunnelCache.selected = "", "", ""
+		darwinTunnelCache.mu.Unlock()
+	}
+
+	// 1. Corporate ZTNA/VPN: en7 blocked, utun4 reachable -> selects utun4.
+	resetCache()
+	runDarwinPublicRoute = func(context.Context) ([]byte, error) { return []byte("interface: utun4\n"), nil }
+	probeDarwinInterface = func(_ context.Context, name string) bool { return name == "utun4" }
+	if got, err := darwinPhysicalInterface(context.Background()); err != nil || got != "utun4" {
+		t.Fatalf("corporate utun fallback: got %q, %v; want utun4", got, err)
+	}
+
+	// 2. Personal VPN while physical en7 still reaches public internet -> stays on en7.
+	resetCache()
+	probeDarwinInterface = func(_ context.Context, name string) bool { return name == "en7" || name == "utun4" }
+	if got, err := darwinPhysicalInterface(context.Background()); err != nil || got != "en7" {
+		t.Fatalf("reachable physical should not switch to utun: got %q, %v; want en7", got, err)
+	}
+
+	// 3. Fake-IP proxy TUN (198.18.0.1) is never selected even when physical is blocked.
+	resetCache()
+	runDarwinPublicRoute = func(context.Context) ([]byte, error) { return []byte("interface: utun5\n"), nil }
+	probeDarwinInterface = func(_ context.Context, name string) bool { return name == "utun5" }
+	if got, err := darwinPhysicalInterface(context.Background()); err != nil || got != "en7" {
+		t.Fatalf("fake-ip TUN must not be selected: got %q, %v; want en7", got, err)
+	}
+
+	// 4. Tailscale (100.64.x.x) is never selected as global uplink.
+	resetCache()
+	runDarwinPublicRoute = func(context.Context) ([]byte, error) { return []byte("interface: utun6\n"), nil }
+	probeDarwinInterface = func(_ context.Context, name string) bool { return name == "utun6" }
+	if got, err := darwinPhysicalInterface(context.Background()); err != nil || got != "en7" {
+		t.Fatalf("Tailscale utun must not be selected: got %q, %v; want en7", got, err)
+	}
+}

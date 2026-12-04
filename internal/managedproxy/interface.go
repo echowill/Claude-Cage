@@ -6,10 +6,12 @@ import (
 	"fmt"
 	"math"
 	"net"
+	"net/netip"
 	"os/exec"
 	"regexp"
 	"runtime"
 	"strings"
+	"sync"
 	"time"
 
 	"go.yaml.in/yaml/v3"
@@ -22,11 +24,15 @@ var (
 	runDarwinRoute = func(ctx context.Context) ([]byte, error) {
 		return exec.CommandContext(ctx, "/sbin/route", "-n", "get", "default").Output()
 	}
+	runDarwinPublicRoute = func(ctx context.Context) ([]byte, error) {
+		return exec.CommandContext(ctx, "/sbin/route", "-n", "get", "1.1.1.1").Output()
+	}
 	runDarwinScutilNWI = func(ctx context.Context) ([]byte, error) {
 		return exec.CommandContext(ctx, "/usr/sbin/scutil", "--nwi").Output()
 	}
-	listNetInterfaces = net.Interfaces
-	netInterfaceAddrs = func(iface net.Interface) ([]net.Addr, error) {
+	probeDarwinInterface = probeDarwinInterfaceReachable
+	listNetInterfaces    = net.Interfaces
+	netInterfaceAddrs    = func(iface net.Interface) ([]net.Addr, error) {
 		return iface.Addrs()
 	}
 )
@@ -59,6 +65,7 @@ func darwinPhysicalInterface(ctx context.Context) (string, error) {
 		return "", errors.New("无法读取系统网络状态，请检查主机网络或重启 Cage 后重试")
 	}
 	usable := map[string]bool{}
+	usableIPs := map[string][]netip.Addr{}
 	interfaces, err := listNetInterfaces()
 	if err != nil {
 		return "", err
@@ -67,15 +74,108 @@ func darwinPhysicalInterface(ctx context.Context) (string, error) {
 		if iface.Flags&net.FlagUp == 0 || iface.Flags&net.FlagLoopback != 0 {
 			continue
 		}
-		addresses, _ := iface.Addrs()
+		addresses, _ := netInterfaceAddrs(iface)
 		for _, address := range addresses {
 			ip, _, err := net.ParseCIDR(address.String())
 			if err == nil && ip.To4() != nil && !ip.IsLinkLocalUnicast() && !ip.IsUnspecified() {
 				usable[iface.Name] = true
+				if addr, ok := netip.AddrFromSlice(ip.To4()); ok {
+					usableIPs[iface.Name] = append(usableIPs[iface.Name], addr)
+				}
 			}
 		}
 	}
-	return selectPhysicalInterface(string(route), string(hardware), string(nwi), usable)
+	physical, err := selectPhysicalInterface(string(route), string(hardware), string(nwi), usable)
+	if err != nil {
+		return "", err
+	}
+	return darwinCorporateTunnelFallback(ctx, physical, usableIPs), nil
+}
+
+var (
+	macUtunInterface  = regexp.MustCompile(`(?i)^utun[0-9]+$`)
+	fakeIPv4Prefix    = netip.MustParsePrefix("198.18.0.0/15")
+	darwinTunnelCache struct {
+		mu       sync.Mutex
+		physical string
+		tunnel   string
+		selected string
+		at       time.Time
+	}
+)
+
+const darwinTunnelCacheTTL = 30 * time.Second
+
+func isCorporateTunnelCandidate(name string, addrs []netip.Addr) bool {
+	if !macUtunInterface.MatchString(name) || len(addrs) == 0 {
+		return false
+	}
+	for _, addr := range addrs {
+		if fakeIPv4Prefix.Contains(addr) || tailscaleIPv4Prefix.Contains(addr) {
+			return false
+		}
+	}
+	return true
+}
+
+func parseRouteInterface(output string) string {
+	for _, line := range strings.Split(output, "\n") {
+		fields := strings.Fields(line)
+		if len(fields) == 2 && fields[0] == "interface:" {
+			return fields[1]
+		}
+	}
+	return ""
+}
+
+// On corporate macOS hosts behind a ZTNA/VPN tunnel (e.g. iOA, GlobalProtect,
+// Zscaler) that installs split-default routes on a utun interface while the
+// corporate LAN firewalls direct public egress on en*, fall back to that utun
+// only when the physical uplink cannot reach the public internet and the utun
+// is neither a fake-ip proxy TUN (198.18.0.0/15) nor Tailscale (100.64.0.0/10).
+func darwinCorporateTunnelFallback(ctx context.Context, physical string, usableIPs map[string][]netip.Addr) string {
+	pubRoute, err := runDarwinPublicRoute(ctx)
+	if err != nil {
+		return physical
+	}
+	tunnel := parseRouteInterface(string(pubRoute))
+	if tunnel == "" || tunnel == physical || !isCorporateTunnelCandidate(tunnel, usableIPs[tunnel]) {
+		return physical
+	}
+	darwinTunnelCache.mu.Lock()
+	if darwinTunnelCache.physical == physical && darwinTunnelCache.tunnel == tunnel && time.Since(darwinTunnelCache.at) < darwinTunnelCacheTTL {
+		cached := darwinTunnelCache.selected
+		darwinTunnelCache.mu.Unlock()
+		return cached
+	}
+	darwinTunnelCache.mu.Unlock()
+
+	probeCtx, cancel := context.WithTimeout(ctx, 1800*time.Millisecond)
+	defer cancel()
+	var physicalOK, tunnelOK bool
+	var wg sync.WaitGroup
+	wg.Add(2)
+	go func() {
+		defer wg.Done()
+		physicalOK = probeDarwinInterface(probeCtx, physical)
+	}()
+	go func() {
+		defer wg.Done()
+		tunnelOK = probeDarwinInterface(probeCtx, tunnel)
+	}()
+	wg.Wait()
+
+	selected := physical
+	if !physicalOK && tunnelOK {
+		selected = tunnel
+	}
+	darwinTunnelCache.mu.Lock()
+	darwinTunnelCache.physical = physical
+	darwinTunnelCache.tunnel = tunnel
+	darwinTunnelCache.selected = selected
+	darwinTunnelCache.at = time.Now()
+	darwinTunnelCache.mu.Unlock()
+	return selected
 }
 
 // macOS also exposes packet tunnels, bridges, VM links, AWDL and other
