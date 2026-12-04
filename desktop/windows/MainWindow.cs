@@ -82,7 +82,7 @@ internal sealed class MainWindow : Form
         });
         completeUpdateTrayItem.Visible = false;
         AddTrayItem("关于 Cage", TrayIconKind.About, (_, _) => MessageBox.Show(this,
-            $"Cage {AppUpdater.Version}\n" + InterfaceLanguage.Text("本机隔离编码工作区"),
+            $"Cage Chrome {AppUpdater.Version}\n" + InterfaceLanguage.Text("独立隔离 Chrome 浏览器"),
             InterfaceLanguage.Text("关于 Cage")));
         trayMenu.Items.Add(new ToolStripSeparator());
         AddTrayItem("退出 Cage…", TrayIconKind.Quit, async (_, _) => await RequestQuit(), destructive: true);
@@ -728,9 +728,9 @@ internal sealed class MainWindow : Form
                     break;
                 case "appReference":
                     var appReference = request.Text("kind") switch {
-                        "source" => "https://github.com/Lee-xeo/Claude-Cage/commits/main",
-                        "releases" => "https://github.com/Lee-xeo/Claude-Cage/releases",
-                        "proxy-migration" => "https://github.com/Lee-xeo/Claude-Cage/blob/main/docs/guide/network.md#%E4%BB%8E%E6%9C%AC%E6%9C%BA%E4%BB%A3%E7%90%86%E8%BD%AF%E4%BB%B6%E5%AF%BC%E5%85%A5",
+                        "source" => "https://github.com/echowill/Claude-Cage/commits/chrome-only",
+                        "releases" => "https://github.com/echowill/Claude-Cage/releases",
+                        "proxy-migration" => "https://github.com/echowill/Claude-Cage/blob/chrome-only/docs/guide/network.md#%E4%BB%8E%E6%9C%AC%E6%9C%BA%E4%BB%A3%E7%90%86%E8%BD%AF%E4%BB%B6%E5%AF%BC%E5%85%A5",
                         _ => throw new InvalidDataException("未知的项目页面")
                     };
                     System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(appReference) { UseShellExecute = true });

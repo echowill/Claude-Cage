@@ -1,0 +1,138 @@
+name: Cage Chrome Windows Release
+
+on:
+  push:
+    tags:
+      - 'chrome-v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag name (e.g. chrome-v0.2.3)'
+        required: true
+        default: 'chrome-v0.2.3'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: chrome-windows-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-windows:
+    name: Build Windows x64 installer
+    runs-on: windows-2025
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - name: Prepare Windows build toolchain and verified runtime
+        uses: ./.github/actions/windows-toolchain
+        with:
+          corresponding-sources: 'false'
+          setup-caches: 'true'
+      - name: Build, test and package Windows installer
+        shell: pwsh
+        env:
+          CAGE_BUILD_REF: ${{ github.sha }}
+        run: ./scripts/ci-windows-build.ps1
+      - name: Upload Windows installer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: cage-chrome-windows
+          path: _output/releases/*/windows/*
+          if-no-files-found: error
+          retention-days: 14
+
+  publish-release:
+    name: Publish GitHub Release
+    needs: build-windows
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - name: Download built Windows installer
+        uses: actions/download-artifact@v4
+        with:
+          name: cage-chrome-windows
+          path: dist
+      - name: Prepare release assets and publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ github.event_name == 'push' && github.ref_name || inputs.tag }}
+          BUILD_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          VERSION="$(tr -d '[:space:]' < VERSION)"
+          INSTALLER="$(find dist -type f -name 'Cage-*-windows-amd64-setup-unsigned.exe' | head -n 1)"
+          if [ -z "$INSTALLER" ]; then
+            echo "ERROR: Built Windows installer not found under dist/" >&2
+            find dist -maxdepth 3 -ls >&2
+            exit 1
+          fi
+
+          mkdir -p release
+          ASSET_NAME="Cage-Chrome-${VERSION}-windows-amd64-setup.exe"
+          cp "$INSTALLER" "release/${ASSET_NAME}"
+          (cd release && sha256sum "${ASSET_NAME}" > SHA256SUMS.txt)
+          SHA256="$(awk '{print $1}' release/SHA256SUMS.txt)"
+          SIZE_MB="$(du -m "release/${ASSET_NAME}" | awk '{print $1}')"
+
+          cat > release/NOTES.md <<'EOF'
+          # Cage Chrome __RELEASE_TAG__ (Windows x64)
+
+          **Cage Chrome** 是基于 `chrome-only` 分支构建的独立隔离 Chrome 浏览器版本，移除了 Claude Code、项目目录、终端、CLI 会话、IDE 等编码工作台功能，专注提供**开箱即用的干净隔离 Chrome 浏览器环境**。
+
+          ## 包含内容
+          - **Windows x64 安装包**: `__ASSET_NAME__` (~__SIZE_MB__ MB)
+            - 内置 Cage Chrome 桌面端（.NET 10 + WebView2）
+            - 内置 `cage.exe`、`mihomo.exe`、已验证 QEMU 运行时、OpenSSH 客户端与 WebView2 离线安装程序
+            - 已通过 Windows x64 构建、单元测试、WebView2 工作台冒烟测试及静默安装/升级/卸载验证
+          - **SHA-256 校验**: `__SHA256__`
+
+          ## 核心特性
+          - 完整保留隔离 Chrome 浏览器能力：多标签页、垂直标签、双浏览器分屏、无痕模式、收藏夹、历史记录、Cookie/扩展、密码库、文件上传下载、共享剪贴板、音频与麦克风
+          - 完整保留安全与网络能力：11 项防泄露与安全检查、固定出口 IP 策略、自动匹配时区与语言、重置设备指纹、自定义代理订阅与分流规则、SSH 云主机连接
+          - 修复企业 ZTNA / utun 代理网卡回退逻辑（物理网卡受阻时自动回退至有效虚拟网卡）
+          - 精简虚拟机预装组件：新环境仅预装 `node,python,chromium`，跳过 `claude-code` / `code-server` / `gh` / `mise`
+
+          ## Windows 安装提示
+          - 此安装包为**未签名版本（unsigned）**。首次运行时如 Windows SmartScreen 弹出提示，点击 **“更多信息” -> “仍要运行”** 即可安装。
+          - 建议在 PowerShell 中校验 SHA-256：
+            ```powershell
+            Get-FileHash .\__ASSET_NAME__ -Algorithm SHA256
+            ```
+
+          Commit: `__BUILD_SHA__` (branch `chrome-only`)
+          EOF
+
+          RELEASE_TAG="$RELEASE_TAG" ASSET_NAME="$ASSET_NAME" SIZE_MB="$SIZE_MB" SHA256="$SHA256" BUILD_SHA="$BUILD_SHA" python3 -c '
+          import os, pathlib
+          p = pathlib.Path("release/NOTES.md")
+          text = p.read_text(encoding="utf-8")
+          for k in ["RELEASE_TAG", "ASSET_NAME", "SIZE_MB", "SHA256", "BUILD_SHA"]:
+              text = text.replace(f"__{k}__", os.environ[k])
+          p.write_text(text, encoding="utf-8")
+          '
+
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release edit "$RELEASE_TAG" \
+              --title "Cage Chrome ${RELEASE_TAG}" \
+              --notes-file release/NOTES.md
+            gh release upload "$RELEASE_TAG" \
+              "release/${ASSET_NAME}" \
+              "release/SHA256SUMS.txt" \
+              --clobber
+          else
+            gh release create "$RELEASE_TAG" \
+              "release/${ASSET_NAME}" \
+              "release/SHA256SUMS.txt" \
+              --target "$BUILD_SHA" \
+              --title "Cage Chrome ${RELEASE_TAG}" \
+              --notes-file release/NOTES.md
+          fi

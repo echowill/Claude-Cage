@@ -87,7 +87,10 @@
     "选择": "選擇",
     "选择文件夹": "選擇資料夾",
     "选择本机文件": "選擇本機檔案",
-    "重新加载界面": "重新載入介面"
+    "重新加载界面": "重新載入介面",
+    "独立隔离 Chrome 浏览器": "獨立隔離 Chrome 瀏覽器",
+    "本机隔离浏览器": "本機隔離瀏覽器",
+    "基于 agent-vm、Lima、Chromium 与 noVNC": "基於 agent-vm、Lima、Chromium 與 noVNC"
   },
   "ru": {
     "Cage 已在运行，但窗口暂时无法唤起。请从任务栏打开 Cage。": "Cage уже запущен, но его окно сейчас не удаётся открыть. Откройте Cage через панель задач.",
@@ -177,7 +180,10 @@
     "选择": "Выбрать",
     "选择文件夹": "Выбрать папку",
     "选择本机文件": "Выбрать файл на этом компьютере",
-    "重新加载界面": "Перезагрузить интерфейс"
+    "重新加载界面": "Перезагрузить интерфейс",
+    "独立隔离 Chrome 浏览器": "Изолированный браузер Chrome",
+    "本机隔离浏览器": "Изолированный браузер на этом компьютере",
+    "基于 agent-vm、Lima、Chromium 与 noVNC": "На основе agent-vm, Lima, Chromium и noVNC"
   },
   "ar": {
     "Cage 已在运行，但窗口暂时无法唤起。请从任务栏打开 Cage。": "Cage قيد التشغيل بالفعل، لكن تعذّر إظهار نافذته حاليًا. يرجى فتح Cage من شريط المهام.",
@@ -267,7 +273,10 @@
     "选择": "اختيار",
     "选择文件夹": "اختيار مجلد",
     "选择本机文件": "اختيار ملف من هذا الجهاز",
-    "重新加载界面": "إعادة تحميل الواجهة"
+    "重新加载界面": "إعادة تحميل الواجهة",
+    "独立隔离 Chrome 浏览器": "متصفح Chrome معزول ومستقل",
+    "本机隔离浏览器": "متصفح معزول على هذا الجهاز",
+    "基于 agent-vm、Lima、Chromium 与 noVNC": "يستند إلى agent-vm، Lima، Chromium و noVNC"
   },
   "fa": {
     "Cage 已在运行，但窗口暂时无法唤起。请从任务栏打开 Cage。": "Cage در حال اجراست، اما فعلاً نمی‌توان پنجره آن را نمایش داد. لطفاً Cage را از نوار وظیفه باز کنید.",
@@ -357,7 +366,10 @@
     "选择": "انتخاب",
     "选择文件夹": "انتخاب پوشه",
     "选择本机文件": "انتخاب فایل از این رایانه",
-    "重新加载界面": "بارگذاری مجدد رابط"
+    "重新加载界面": "بارگذاری مجدد رابط",
+    "独立隔离 Chrome 浏览器": "مرورگر Chrome ایزوله و مستقل",
+    "本机隔离浏览器": "مرورگر ایزوله روی این رایانه",
+    "基于 agent-vm、Lima、Chromium 与 noVNC": "بر پایه agent-vm، Lima، Chromium و noVNC"
   },
   "ko": {
     "Cage 已在运行，但窗口暂时无法唤起。请从任务栏打开 Cage。": "Cage가 이미 실행 중이지만 지금은 창을 표시할 수 없습니다. 작업 표시줄에서 Cage를 여세요.",
@@ -447,7 +459,10 @@
     "选择": "선택",
     "选择文件夹": "폴더 선택",
     "选择本机文件": "이 컴퓨터의 파일 선택",
-    "重新加载界面": "화면 다시 불러오기"
+    "重新加载界面": "화면 다시 불러오기",
+    "独立隔离 Chrome 浏览器": "독립 격리 Chrome 브라우저",
+    "本机隔离浏览器": "이 컴퓨터의 격리된 브라우저",
+    "基于 agent-vm、Lima、Chromium 与 noVNC": "agent-vm, Lima, Chromium, noVNC 기반"
   },
   "es": {
     "Cage 已在运行，但窗口暂时无法唤起。请从任务栏打开 Cage。": "Cage ya se está ejecutando, pero su ventana no se puede mostrar en este momento. Abra Cage desde la barra de tareas.",
@@ -537,7 +552,10 @@
     "选择": "Seleccionar",
     "选择文件夹": "Seleccionar carpeta",
     "选择本机文件": "Seleccionar archivo de este equipo",
-    "重新加载界面": "Recargar la interfaz"
+    "重新加载界面": "Recargar la interfaz",
+    "独立隔离 Chrome 浏览器": "Navegador Chrome aislado independiente",
+    "本机隔离浏览器": "Navegador aislado en este equipo",
+    "基于 agent-vm、Lima、Chromium 与 noVNC": "Basado en agent-vm, Lima, Chromium y noVNC"
   },
   "my": {
     "Cage 已在运行，但窗口暂时无法唤起。请从任务栏打开 Cage。": "Cage လည်ပတ်နေပြီဖြစ်သော်လည်း ဝင်းဒိုးကို ယခု ပြန်ခေါ်၍ မရသေးပါ။ Taskbar မှ Cage ကို ဖွင့်ပါ။",
@@ -627,7 +645,10 @@
     "选择": "ရွေးချယ်ရန်",
     "选择文件夹": "ဖိုင်တွဲကို ရွေးပါ",
     "选择本机文件": "ဤကွန်ပျူတာမှ ဖိုင်ကို ရွေးပါ",
-    "重新加载界面": "အင်တာဖေ့စ်ကို ပြန်လည်တင်ရန်"
+    "重新加载界面": "အင်တာဖေ့စ်ကို ပြန်လည်တင်ရန်",
+    "独立隔离 Chrome 浏览器": "သီးခြားခွဲထားသော Chrome ဘရောက်ဇာ",
+    "本机隔离浏览器": "ဤကွန်ပျူတာပေါ်ရှိ သီးခြားခွဲထားသော ဘရောက်ဇာ",
+    "基于 agent-vm、Lima、Chromium 与 noVNC": "agent-vm၊ Lima၊ Chromium နှင့် noVNC ကို အခြေခံထားသည်"
   },
   "be": {
     "Cage 已在运行，但窗口暂时无法唤起。请从任务栏打开 Cage。": "Cage ужо запушчана, але яе акно зараз не ўдаецца адкрыць. Адкрыйце Cage праз панэль задач.",
@@ -717,7 +738,10 @@
     "选择": "Выбраць",
     "选择文件夹": "Выбраць папку",
     "选择本机文件": "Выбраць файл на гэтым камп’ютары",
-    "重新加载界面": "Перазагрузіць інтэрфейс"
+    "重新加载界面": "Перазагрузіць інтэрфейс",
+    "独立隔离 Chrome 浏览器": "Ізаляваны браўзер Chrome",
+    "本机隔离浏览器": "Ізаляваны браўзер на гэтым камп’ютары",
+    "基于 agent-vm、Lima、Chromium 与 noVNC": "На аснове agent-vm, Lima, Chromium і noVNC"
   },
   "ps": {
     "Cage 已在运行，但窗口暂时无法唤起。请从任务栏打开 Cage。": "Cage دمخه روان دی، خو کړکۍ یې اوس مهال نه شي راښکاره کېدای. مهرباني وکړئ Cage د ټاسک بار څخه پرانیزئ.",
@@ -807,7 +831,10 @@
     "选择": "ټاکل",
     "选择文件夹": "فولډر وټاکئ",
     "选择本机文件": "د دې کمپیوټر فایل وټاکئ",
-    "重新加载界面": "انټرفیس بیا بار کړئ"
+    "重新加载界面": "انټرفیس بیا بار کړئ",
+    "独立隔离 Chrome 浏览器": "جلا شوی Chrome براوزر",
+    "本机隔离浏览器": "د دې کمپیوټر جلا شوی براوزر",
+    "基于 agent-vm、Lima、Chromium 与 noVNC": "پر agent-vm، Lima، Chromium او noVNC ولاړ"
   },
   "prs": {
     "Cage 已在运行，但窗口暂时无法唤起。请从任务栏打开 Cage。": "Cage از قبل در حال اجرا است، اما فعلاً پنجرهٔ آن نمایش داده نمی‌شود. لطفاً Cage را از نوار وظیفه باز کنید.",
@@ -897,7 +924,10 @@
     "选择": "انتخاب",
     "选择文件夹": "انتخاب پوشه",
     "选择本机文件": "انتخاب فایل از این کمپیوتر",
-    "重新加载界面": "بارگذاری دوبارهٔ رابط"
+    "重新加载界面": "بارگذاری دوبارهٔ رابط",
+    "独立隔离 Chrome 浏览器": "مرورگر Chrome جداشده",
+    "本机隔离浏览器": "مرورگر جداشده روی این کمپیوتر",
+    "基于 agent-vm、Lima、Chromium 与 noVNC": "بر پایهٔ agent-vm، Lima، Chromium و noVNC"
   },
   "am": {
     "Cage 已在运行，但窗口暂时无法唤起。请从任务栏打开 Cage。": "Cage አስቀድሞ እየሠራ ነው፤ ነገር ግን መስኮቱን ለጊዜው ማምጣት አልተቻለም። እባክዎ Cageን ከተግባር አሞሌው ይክፈቱ።",
@@ -987,7 +1017,10 @@
     "选择": "ምረጥ",
     "选择文件夹": "አቃፊ ይምረጡ",
     "选择本机文件": "ከዚህ ኮምፒውተር ፋይል ይምረጡ",
-    "重新加载界面": "በይነገጽ እንደገና ጫን"
+    "重新加载界面": "በይነገጽ እንደገና ጫን",
+    "独立隔离 Chrome 浏览器": "የተገለለ Chrome አሳሽ",
+    "本机隔离浏览器": "በዚህ ኮምፒውተር ላይ የተገለለ አሳሽ",
+    "基于 agent-vm、Lima、Chromium 与 noVNC": "በ agent-vm፣ Lima፣ Chromium እና noVNC ላይ የተመሠረተ"
   },
   "so": {
     "Cage 已在运行，但窗口暂时无法唤起。请从任务栏打开 Cage。": "Cage hore ayuu u socdaa, laakiin daaqadda hadda lama soo saari karo. Fadlan Cage ka fur barta hawlaha (taskbar).",
@@ -1077,7 +1110,10 @@
     "选择": "Dooro",
     "选择文件夹": "Dooro gal",
     "选择本机文件": "Dooro fayl ku jira kombiyuutarkan",
-    "重新加载界面": "Dib u rar interface-ka"
+    "重新加载界面": "Dib u rar interface-ka",
+    "独立隔离 Chrome 浏览器": "Birawsarka Chrome ee gooni u go'an",
+    "本机隔离浏览器": "Birawsar gooni u go'an oo ku yaalla kombiyuutarkan",
+    "基于 agent-vm、Lima、Chromium 与 noVNC": "Ku salaysan agent-vm, Lima, Chromium iyo noVNC"
   },
   "ti": {
     "Cage 已在运行，但窗口暂时无法唤起。请从任务栏打开 Cage。": "Cage ድሮ ይሰርሕ ኣሎ፡ ግን መስኮቱ ንግዚኡ ክቐርብ ኣይከኣለን። በጃኹም Cage ካብ ባር ዕማማት (taskbar) ክፈቱ።",
@@ -1167,7 +1203,10 @@
     "选择": "ምረጽ",
     "选择文件夹": "ማህደር ምረጽ",
     "选择本机文件": "ፋይል ካብዚ ኮምፒዩተር ምረጽ",
-    "重新加载界面": "መተሓላለፊ ዳግማይ ጽዓን"
+    "重新加载界面": "መተሓላለፊ ዳግማይ ጽዓን",
+    "独立隔离 Chrome 浏览器": "ዝተፈለየ መርበብ ሓበሬታ Chrome",
+    "本机隔离浏览器": "ኣብዚ ኮምፒዩተር ዝተፈለየ መርበብ ሓበሬታ",
+    "基于 agent-vm、Lima、Chromium 与 noVNC": "ኣብ agent-vm፣ Lima፣ Chromium ከምኡውን noVNC ዝተመስረተ"
   },
   "fr": {
     "Cage 已在运行，但窗口暂时无法唤起。请从任务栏打开 Cage。": "Cage est déjà en cours d'exécution, mais sa fenêtre ne peut pas être affichée pour le moment. Ouvrez Cage depuis la barre des tâches.",
@@ -1257,6 +1296,9 @@
     "选择": "Sélectionner",
     "选择文件夹": "Sélectionner un dossier",
     "选择本机文件": "Choisir un fichier de cet ordinateur",
-    "重新加载界面": "Recharger l'interface"
+    "重新加载界面": "Recharger l'interface",
+    "独立隔离 Chrome 浏览器": "Navigateur Chrome isolé autonome",
+    "本机隔离浏览器": "Navigateur isolé sur cet ordinateur",
+    "基于 agent-vm、Lima、Chromium 与 noVNC": "Basé sur agent-vm, Lima, Chromium et noVNC"
   }
 }
